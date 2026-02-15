@@ -1,0 +1,250 @@
+# C Derleyici Projesi - BİL408 Final Projesi
+
+Bu proje, Lex ve Yacc kullanarak geliştirilmiş bir C derleyicisidir. Derleyici aritmetik işlemler yapabilen basit C programlarını analiz eder ve ara kod üretir.
+
+## 📋 Proje Gereksinimleri
+
+**2024-2025 Bahar Dönemi BİL408 Derleyici Tasarımı Final Projesi**
+
+Proje kapsamında Lex ve Yacc kullanarak C derleyicisi oluşturulmuştur. Derleyici aritmetik işlemleri gerçekleştiren bir derleyicidir:
+- ✓ Toplama (+)
+- ✓ Çıkarma (-)
+- ✓ Çarpma (*)
+- ✓ Bölme (/)
+- ✓ Modulo (%) - 5. aritmetik işlem
+
+## 🚀 Tamamlanan Aşamalar
+
+### 1. Sözcüksel Analiz (Lexical Analysis)
+- **Dosya:** `lexer.l`
+- Token tanımlama ve ayırma
+- Anahtar kelimeler (int, float, if, else, for, while, main)
+- Operatörler (+, -, *, /, %, =, ==, !=, <, >, <=, >=)
+- Tanımlayıcılar ve sayısal değerler
+- Yorum satırları (// ve /* */)
+- Hata yakalama
+
+### 2. Sözdizimi Analizi (Syntax Analysis) & Grammar Kuralları
+- **Dosya:** `parser.y`
+- BNF grammar kuralları
+- Precedence ve associativity
+- Parse tree oluşturma
+- Hata raporlama
+
+### 3. Sembol Tablosu (Symbol Table)
+- Değişken tanımlarının saklanması
+- Veri tipi bilgisi (int, float)
+- Kategori bilgisi (variable)
+- Satır numarası takibi
+- Çoklu tanım kontrolü
+- Tanımsız değişken kontrolü
+
+### 4. Sözdizimi Ağacı (Abstract Syntax Tree)
+- AST düğüm tipleri (PROGRAM, DECLARATION, ASSIGNMENT, BINARY_OP, vb.)
+- Hiyerarşik program yapısı
+- Tree traversal ve görselleştirme
+
+### 5. Anlamsal Analiz (Semantic Analysis)
+- Tür dönüşümleri kontrolü
+- Bildirilmemiş değişken kontrolü
+- Çoklu bildirimlerin tespiti
+- Tip uyumsuzluğu kontrolü
+- Hata raporlama (satır numarası ile)
+
+### 6. Ara Kod Üretimi (Intermediate Code Generation)
+- Üç adresli kod (Three-Address Code) gösterimi
+- Geçici değişken üretimi (t0, t1, t2, ...)
+- Etiket üretimi (L0, L1, L2, ...)
+- Kontrol yapıları için kod üretimi (if, for, while)
+- Aritmetik işlemler için kod üretimi
+
+## 📁 Dosya Yapısı
+
+```
+derleyici_projesi/
+├── lexer.l          # Lexical Analyzer (Lex dosyası)
+├── parser.y         # Parser (Yacc dosyası)
+├── Makefile         # Derleme kuralları
+├── build.sh         # Otomatik build script
+├── test_input.c     # Test girdi dosyası
+└── README.md        # Bu dosya
+```
+
+## 🛠️ Kurulum ve Derleme
+
+### Gereksinimler
+- Ubuntu/WSL ortamı
+- GCC derleyicisi
+- Flex (lex)
+- Bison (yacc)
+
+### Kurulum
+```bash
+# Gerekli paketleri yükleyin
+sudo apt-get update
+sudo apt-get install -y gcc flex bison
+
+# Projeyi klonlayın veya dosyaları oluşturun
+cd derleyici_projesi
+```
+
+### Derleme (Otomatik)
+```bash
+chmod +x build.sh
+./build.sh
+```
+
+### Derleme (Manuel)
+```bash
+# Parser oluştur
+yacc -d parser.y
+
+# Lexer oluştur  
+lex lexer.l
+
+# Derle
+gcc -o compiler y.tab.c lex.yy.c
+
+# Veya Makefile kullan
+make
+```
+
+## 🧪 Kullanım
+
+### Test Dosyası ile
+```bash
+./compiler < test_input.c
+```
+
+### İnteraktif Kullanım
+```bash
+./compiler
+# Kodunuzu yazın ve Ctrl+D ile bitirin
+```
+
+### Örnek C Kodu
+```c
+int main() {
+    int a = 10;
+    int b = 5;
+    int c;
+    
+    c = a + b;    // Toplama
+    c = a - b;    // Çıkarma
+    c = a * b;    // Çarpma
+    c = a / b;    // Bölme
+    c = a % b;    // Modulo
+    
+    if (a > b) {
+        c = a + 1;
+    }
+    
+    for (int i = 0; i < 3; i = i + 1) {
+        c = c + i;
+    }
+}
+```
+
+## 📊 Çıktı Örneği
+
+```
+C Compiler with Lex and Yacc
+=============================
+
+=== SEMANTIC ANALYSIS ===
+
+=== SYMBOL TABLE ===
+Name            Type       Category        Line
+------------------------------------------------
+c               int        variable        4
+b               int        variable        3
+a               int        variable        2
+
+=== ABSTRACT SYNTAX TREE ===
+PROGRAM: main
+  DECLARATION: a (int)
+    INTEGER: 10
+  DECLARATION: b (int)
+    INTEGER: 5
+  ASSIGNMENT: c
+    BINARY_OP: +
+      IDENTIFIER: a
+      IDENTIFIER: b
+
+=== INTERMEDIATE CODE GENERATION ===
+// Generated Three-Address Code
+BEGIN MAIN
+a = t0
+b = t1
+t2 = a + b
+c = t3
+END MAIN
+
+Compilation successful!
+```
+
+## 🎯 Desteklenen Özellikler
+
+### Veri Tipleri
+- `int` - Tam sayılar
+- `float` - Ondalık sayılar
+
+### Aritmetik Operatörler
+- `+` Toplama
+- `-` Çıkarma
+- `*` Çarpma
+- `/` Bölme
+- `%` Modulo (5. işlem)
+
+### Karşılaştırma Operatörleri
+- `==` Eşit
+- `!=` Eşit değil
+- `<` Küçük
+- `>` Büyük
+- `<=` Küçük eşit
+- `>=` Büyük eşit
+
+### Kontrol Yapıları
+- `if` / `if-else` koşul ifadeleri
+- `for` döngüleri
+- `while` döngüleri
+
+### Hata Kontrolü
+- Sözcüksel hatalar
+- Sözdizimi hataları
+- Anlamsal hatalar (tanımsız değişken, çoklu tanım, vb.)
+
+## 🔧 Temizlik
+
+```bash
+make clean
+# veya
+rm -f compiler y.tab.c y.tab.h lex.yy.c
+```
+
+## 📝 Notlar
+
+- Derleyici sadece `main()` fonksiyonunu destekler
+- Değişkenler kullanılmadan önce tanımlanmalıdır
+- Tüm ifadeler noktalı virgül (;) ile bitmelidir
+- Yorum satırları (`//` ve `/* */`) desteklenir
+
+## 🏆 Proje Başarı Durumu
+
+- ✅ Sözcüksel Analiz
+- ✅ Sözdizimi Analizi  
+- ✅ Sembol Tablosu
+- ✅ Abstract Syntax Tree
+- ✅ Anlamsal Analiz
+- ✅ Ara Kod Üretimi
+- ✅ Hata Yakalama
+- ✅ 5 Aritmetik İşlem Desteği
+
+**Proje başarıyla tamamlanmıştır! 🎉**
+
+---
+
+**Geliştirici:** [MERYEM YILGIN]  
+**Ders:** BİL408 Derleyici Tasarımı  
+**Dönem:** 2024-2025 Bahar  
+**Tarih:** Haziran 2025
